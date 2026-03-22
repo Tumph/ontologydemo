@@ -19,8 +19,10 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - ALLOWED_ORIGINS=http://localhost:5173
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - LLM_PROVIDER=${LLM_PROVIDER:-anthropic}
+      - ALLOWED_ORIGINS=["http://localhost:5173","http://localhost:4173"]
       - GRAPH_STORE_PATH=/data/graph.ttl
       - LOG_LEVEL=debug
       - RELOAD=true
@@ -36,7 +38,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     environment:
-      - VITE_API_BASE_URL=
+      - API_TARGET=http://backend:8000
     volumes:
       - ./frontend:/app
       - /app/node_modules

@@ -145,14 +145,14 @@ class TestGetLLMClient:
             mock_settings.return_value = MagicMock(
                 llm_provider="gemini",
                 google_api_key="AIza-test",
-                gemini_model="gemini-3-flash",
+                gemini_model="gemini-3-flash-preview",
             )
             with patch("app.extraction.llm_client.GeminiLLMClient") as MockCls:
                 MockCls.return_value.provider_name = "gemini"
-                MockCls.return_value.model_id = "gemini-3-flash"
+                MockCls.return_value.model_id = "gemini-3-flash-preview"
                 client = get_llm_client("gemini")
                 MockCls.assert_called_once_with(
-                    api_key="AIza-test", model="gemini-3-flash"
+                    api_key="AIza-test", model="gemini-3-flash-preview"
                 )
 
     def test_explicit_provider_overrides_settings(self) -> None:

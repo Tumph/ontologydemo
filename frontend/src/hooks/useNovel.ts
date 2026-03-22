@@ -76,7 +76,12 @@ interface WebSocketOptions {
   enabled?: boolean
 }
 
-const WS_BASE = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000'
+// Derive WebSocket base from the current page host so the connection goes
+// through Vite's proxy in dev (ws://localhost:5173) or direct in prod.
+const WS_BASE = (() => {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${proto}//${window.location.host}`
+})()
 
 /**
  * useNovelWebSocket

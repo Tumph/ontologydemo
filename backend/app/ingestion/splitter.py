@@ -161,6 +161,11 @@ _HEADING_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 _MAX_HEADING_LINES = 2
 _MAX_HEADING_CHARS = 150
 
+# Minimum body word count for a heading to be treated as a real chapter.
+# Headings whose body is shorter than this (e.g. table-of-contents entries
+# whose "body" is only the chapter title on the next line) are silently skipped.
+_MIN_CHAPTER_WORDS = 50
+
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -392,11 +397,14 @@ def split_chapters(text: str) -> list[RawChapter]:
                 else -1
             )
 
-        if not body_text:
+        body_word_count = len(body_text.split()) if body_text else 0
+        if body_word_count < _MIN_CHAPTER_WORDS:
             logger.debug(
-                "Chapter %d (%r) has no body content — skipping.",
+                "Heading %d (%r) has insufficient body content (%d words) — "
+                "skipping (likely a table-of-contents entry or section divider).",
                 seq + 1,
                 hm.heading_text,
+                body_word_count,
             )
             continue
 

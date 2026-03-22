@@ -85,7 +85,7 @@ The same system that processes *Pride and Prejudice* (61 chapters, ~130,000 word
               │                         │
     ┌─────────▼──────────┐   ┌──────────▼──────────┐
     │  Anthropic Claude  │   │   Google Gemini      │
-    │  (claude-sonnet-4) │   │  (gemini-3-flash)  │
+    │  (claude-sonnet-4) │   │  (gemini-3-flash-preview)  │
     └────────────────────┘   └─────────────────────-┘
               │  forced tool-use            response_mime_type=json
               └──────────────────────────────────────┘
@@ -950,7 +950,7 @@ ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173
 
 # Extraction
 EXTRACTION_MODEL=claude-sonnet-4-20250514
-GEMINI_MODEL=gemini-3-flash
+GEMINI_MODEL=gemini-3-flash-preview
 CHUNK_SIZE=4000                         # words per LLM context window
 CHUNK_OVERLAP=200                       # overlap words between chunks
 RATE_LIMIT_CALLS_PER_MINUTE=5          # LLM calls/minute (Anthropic free tier: 5)

@@ -9,7 +9,7 @@ Provider selection
 Set **one** environment variable and nothing else changes::
 
     LLM_PROVIDER=anthropic   # default — uses claude-sonnet-4-20250514
-    LLM_PROVIDER=gemini      # uses gemini-3-flash (or GEMINI_MODEL override)
+    LLM_PROVIDER=gemini      # uses gemini-3-flash-preview (or GEMINI_MODEL override)
 
 All extraction code calls ``get_llm_client()`` to obtain the active client;
 swapping providers requires only a config change, not a code change.
@@ -22,8 +22,11 @@ back to the caller, using the best native mechanism per provider:
   - Anthropic: forced tool-use (``tool_choice: {type: tool, name: ...}``).
     The model is constrained to call exactly one tool, so the response is
     always valid JSON — no markdown fences, no prose preamble.
-  - Gemini: ``response_mime_type="application/json"`` with an optional
-    ``response_schema`` for schema-constrained output.
+  - Gemini: ``response_mime_type="application/json"`` only (no
+    ``response_schema``).  Constrained decoding with a complex schema causes
+    premature truncation in Flash models; the schema is communicated via the
+    system prompt instead.  On ``MAX_TOKENS`` finish reason the token budget
+    is doubled and the call retried automatically.
 
 Logging
 ───────
@@ -328,7 +331,7 @@ class GeminiLLMClient:
     LLM client backed by the Google Gemini API (``google-genai`` SDK).
 
     Requires ``pip install google-genai`` (optional dep; see pyproject.toml).
-    Reads ``GOOGLE_API_KEY`` from settings.  Default model: ``gemini-3-flash``.
+    Reads ``GOOGLE_API_KEY`` from settings.  Default model: ``gemini-3-flash-preview``.
     """
 
     def __init__(self, api_key: str, model: str) -> None:
@@ -365,7 +368,6 @@ class GeminiLLMClient:
         max_tokens: int = 4096,
         temperature: float = 0.0,
     ) -> LLMResponse:
-        from google import genai as _genai  # type: ignore[import]
         from google.genai import types as _types  # type: ignore[import]
 
         contents = _build_gemini_contents(messages)
@@ -416,15 +418,20 @@ class GeminiLLMClient:
         max_tokens: int = 4096,
     ) -> tuple[dict[str, Any], LLMResponse]:
         """
-        Use ``response_mime_type="application/json"`` with an optional
-        ``response_schema`` for constrained output.
+        Use ``response_mime_type="application/json"`` for constrained output.
 
-        The Gemini SDK accepts a JSON Schema dict for ``response_schema``.
+        We intentionally do NOT pass ``response_schema`` to Gemini: constrained
+        decoding with a complex schema causes premature output truncation
+        (the model stops mid-string well below ``max_output_tokens``).
+        The schema is communicated via the system prompt instead.
+
+        On ``MAX_TOKENS`` finish reason we double the token budget and retry
+        rather than surfacing an opaque JSON parse error.
         """
-        from google import genai as _genai  # type: ignore[import]
         from google.genai import types as _types  # type: ignore[import]
 
         contents = _build_gemini_contents(messages)
+        current_max_tokens = max_tokens
 
         for attempt in range(1, _RL_MAX_RETRIES + 1):
             try:
@@ -434,23 +441,53 @@ class GeminiLLMClient:
                     contents=contents,
                     config=_types.GenerateContentConfig(
                         system_instruction=system,
-                        max_output_tokens=max_tokens,
+                        max_output_tokens=current_max_tokens,
                         temperature=0.0,
                         response_mime_type="application/json",
-                        response_schema=tool_schema,
                     ),
                 )
                 elapsed_ms = (time.perf_counter() - t0) * 1000
 
+                # Detect truncation before attempting to parse.
+                finish_reason = None
+                if response.candidates:
+                    finish_reason = str(response.candidates[0].finish_reason)
+                if finish_reason and "MAX_TOKENS" in finish_reason:
+                    current_max_tokens = min(current_max_tokens * 2, 32768)
+                    logger.warning(
+                        "Gemini output truncated (MAX_TOKENS) for tool=%s — "
+                        "retrying with max_output_tokens=%d",
+                        tool_name,
+                        current_max_tokens,
+                    )
+                    continue
+
                 text = response.text or "{}"
                 usage = response.usage_metadata
                 try:
-                    parsed: dict[str, Any] = json.loads(text)
+                    raw: Any = json.loads(text)
                 except json.JSONDecodeError as exc:
                     raise ValueError(
-                        f"Gemini returned invalid JSON despite response_mime_type constraint: "
-                        f"{exc}. Raw text: {text[:500]!r}"
+                        f"Gemini returned invalid JSON: {exc}. "
+                        f"finish_reason={finish_reason!r}. "
+                        f"Raw text (first 500 chars): {text[:500]!r}"
                     ) from exc
+
+                # Without response_schema Gemini sometimes returns a bare array
+                # instead of the expected {"key": [...]} object.  Wrap it using
+                # the first required array-typed property from the schema.
+                if isinstance(raw, list):
+                    props = tool_schema.get("properties", {})
+                    array_key = next(
+                        (
+                            k for k in tool_schema.get("required", [])
+                            if props.get(k, {}).get("type") == "array"
+                        ),
+                        tool_schema.get("required", ["items"])[0],
+                    )
+                    raw = {array_key: raw}
+
+                parsed: dict[str, Any] = raw
 
                 result = LLMResponse(
                     content=text,

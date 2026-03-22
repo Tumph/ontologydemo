@@ -229,6 +229,47 @@ export default function DropZone({ onUploaded }: DropZoneProps) {
         >
           Browse .txt
         </button>
+
+        {/* Process Novel button — in the title row so it's immediately visible */}
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={!canSubmit}
+          style={{
+            padding: '0.625rem 1.25rem',
+            background: canSubmit ? 'var(--color-accent)' : 'var(--color-bg-elevated)',
+            border: 'none',
+            borderRadius: '0.5rem',
+            color: canSubmit ? '#fff' : 'var(--color-text-muted)',
+            fontSize: '0.9375rem',
+            fontWeight: 600,
+            cursor: canSubmit ? 'pointer' : 'not-allowed',
+            whiteSpace: 'nowrap',
+            letterSpacing: '0.01em',
+            transition: 'background 150ms, color 150ms, transform 80ms, box-shadow 150ms',
+            boxShadow: canSubmit ? '0 0 16px rgba(88,166,255,0.25)' : 'none',
+          }}
+          onMouseEnter={(e) => {
+            if (!canSubmit) return
+            const btn = e.target as HTMLButtonElement
+            btn.style.background = 'var(--color-accent-hover)'
+            btn.style.boxShadow = '0 0 24px rgba(88,166,255,0.4)'
+            btn.style.transform = 'translateY(-1px)'
+          }}
+          onMouseLeave={(e) => {
+            if (!canSubmit) return
+            const btn = e.target as HTMLButtonElement
+            btn.style.background = 'var(--color-accent)'
+            btn.style.boxShadow = '0 0 16px rgba(88,166,255,0.25)'
+            btn.style.transform = 'translateY(0)'
+          }}
+          onMouseDown={(e) => {
+            if (!canSubmit) return
+            ;(e.target as HTMLButtonElement).style.transform = 'translateY(0)'
+          }}
+        >
+          {isPending ? 'Uploading…' : 'Process Novel →'}
+        </button>
       </div>
 
       {/* Main textarea */}
@@ -308,52 +349,14 @@ export default function DropZone({ onUploaded }: DropZoneProps) {
         </p>
       )}
 
-      {/* Submit row */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '1rem' }}>
-        {isPending && (
+      {/* Uploading status */}
+      {isPending && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <span style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }}>
             Uploading…
           </span>
-        )}
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!canSubmit}
-          style={{
-            padding: '0.6875rem 1.75rem',
-            background: canSubmit ? 'var(--color-accent)' : 'var(--color-bg-elevated)',
-            border: 'none',
-            borderRadius: '0.5rem',
-            color: canSubmit ? '#fff' : 'var(--color-text-muted)',
-            fontSize: '0.9375rem',
-            fontWeight: 600,
-            cursor: canSubmit ? 'pointer' : 'not-allowed',
-            letterSpacing: '0.01em',
-            transition: 'background 150ms, color 150ms, transform 80ms, box-shadow 150ms',
-            boxShadow: canSubmit ? '0 0 16px rgba(88,166,255,0.25)' : 'none',
-          }}
-          onMouseEnter={(e) => {
-            if (!canSubmit) return
-            const btn = e.target as HTMLButtonElement
-            btn.style.background = 'var(--color-accent-hover)'
-            btn.style.boxShadow = '0 0 24px rgba(88,166,255,0.4)'
-            btn.style.transform = 'translateY(-1px)'
-          }}
-          onMouseLeave={(e) => {
-            if (!canSubmit) return
-            const btn = e.target as HTMLButtonElement
-            btn.style.background = 'var(--color-accent)'
-            btn.style.boxShadow = '0 0 16px rgba(88,166,255,0.25)'
-            btn.style.transform = 'translateY(0)'
-          }}
-          onMouseDown={(e) => {
-            if (!canSubmit) return
-            ;(e.target as HTMLButtonElement).style.transform = 'translateY(0)'
-          }}
-        >
-          {isPending ? 'Uploading…' : 'Process Novel →'}
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   )
 }

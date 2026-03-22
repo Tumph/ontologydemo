@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     )
 
     # --- Anthropic ---
-    anthropic_api_key: str = Field(..., description="Anthropic API key")
+    anthropic_api_key: str | None = Field(default=None, description="Anthropic API key. Required when LLM_PROVIDER=anthropic.")
 
     # --- Server ---
     host: str = Field("0.0.0.0", description="Bind host")
@@ -68,7 +68,7 @@ class Settings(BaseSettings):
         description="Google API key for Gemini. Required when LLM_PROVIDER=gemini.",
     )
     gemini_model: str = Field(
-        "gemini-3-flash",
+        "gemini-3-flash-preview",
         description="Gemini model ID. Used when LLM_PROVIDER=gemini.",
     )
 
