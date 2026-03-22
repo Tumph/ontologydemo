@@ -1,0 +1,133 @@
+{
+  "_comment": "Sample graph fixture for Pride and Prejudice (excerpt). Used in frontend storybook and integration tests. Mirrors the GraphData schema from app/models/graph.py.",
+  "novel_id": "pride_and_prejudice",
+  "novel_title": "Pride and Prejudice",
+  "triple_count": 24,
+  "nodes": [
+    {
+      "id": "elizabeth_bennet",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/elizabeth_bennet",
+      "label": "Elizabeth Bennet",
+      "entity_type": "Character",
+      "description": "Second daughter of the Bennet family; intelligent and witty.",
+      "attributes": { "gender": "female", "socialClass": "gentry" },
+      "val": 3.0
+    },
+    {
+      "id": "mr_bennet",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/mr_bennet",
+      "label": "Mr. Bennet",
+      "entity_type": "Character",
+      "description": "Father of the Bennet daughters; sarcastic and reserved.",
+      "attributes": { "gender": "male", "socialClass": "gentry" },
+      "val": 2.5
+    },
+    {
+      "id": "mrs_bennet",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/mrs_bennet",
+      "label": "Mrs. Bennet",
+      "entity_type": "Character",
+      "description": "Mother of the Bennet daughters; preoccupied with marrying them off.",
+      "attributes": { "gender": "female", "socialClass": "gentry" },
+      "val": 2.5
+    },
+    {
+      "id": "mr_bingley",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/mr_bingley",
+      "label": "Mr. Bingley",
+      "entity_type": "Character",
+      "description": "Wealthy young man who takes Netherfield Park.",
+      "attributes": { "gender": "male", "socialClass": "upper gentry" },
+      "val": 2.0
+    },
+    {
+      "id": "netherfield_park",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/netherfield_park",
+      "label": "Netherfield Park",
+      "entity_type": "Location",
+      "description": "The estate taken by Mr. Bingley near Longbourn.",
+      "attributes": { "locationType": "estate" },
+      "val": 1.5
+    },
+    {
+      "id": "longbourn",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/longbourn",
+      "label": "Longbourn",
+      "entity_type": "Location",
+      "description": "The Bennet family home.",
+      "attributes": { "locationType": "estate" },
+      "val": 1.5
+    },
+    {
+      "id": "marriage",
+      "uri": "https://narrativegraph.ai/novels/pride_and_prejudice/entities/marriage",
+      "label": "Marriage",
+      "entity_type": "Theme",
+      "description": "The central social and romantic preoccupation of the novel.",
+      "attributes": {},
+      "val": 2.0
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "mr_bennet",
+      "target": "mrs_bennet",
+      "predicate": "marriedTo",
+      "label": "married to",
+      "weight": 1.0,
+      "confidence": 1.0,
+      "chapter": 1
+    },
+    {
+      "id": "e2",
+      "source": "mr_bennet",
+      "target": "elizabeth_bennet",
+      "predicate": "relatedTo",
+      "label": "related to",
+      "weight": 1.0,
+      "confidence": 1.0,
+      "chapter": 1
+    },
+    {
+      "id": "e3",
+      "source": "mrs_bennet",
+      "target": "elizabeth_bennet",
+      "predicate": "relatedTo",
+      "label": "related to",
+      "weight": 1.0,
+      "confidence": 1.0,
+      "chapter": 1
+    },
+    {
+      "id": "e4",
+      "source": "mr_bingley",
+      "target": "netherfield_park",
+      "predicate": "livesIn",
+      "label": "lives in",
+      "weight": 0.9,
+      "confidence": 0.9,
+      "chapter": 1
+    },
+    {
+      "id": "e5",
+      "source": "mr_bennet",
+      "target": "longbourn",
+      "predicate": "livesIn",
+      "label": "lives in",
+      "weight": 1.0,
+      "confidence": 1.0,
+      "chapter": 1
+    },
+    {
+      "id": "e6",
+      "source": "mrs_bennet",
+      "target": "marriage",
+      "predicate": "embodies",
+      "label": "embodies",
+      "weight": 1.0,
+      "confidence": 0.95,
+      "chapter": 1
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NarrativeGraph Ontology
+  =======================
+  Base URI : https://narrativegraph.ai/ontology/narrative#
+  Version  : 0.1.0
+
+  Defines the OWL class hierarchy and property vocabulary used to represent
+  knowledge extracted from literary works.
+
+  Class hierarchy
+  ---------------
+  owl:Thing
+    └─ ng:NarrativeEntity        (abstract superclass)
+         ├─ ng:Character         (named persons / personae)
+         ├─ ng:Location          (places)
+         ├─ ng:Object            (significant physical/symbolic objects)
+         └─ ng:Theme             (abstract thematic concepts)
+
+  Object properties (relationships between entities)
+  ---------------------------------------------------
+  ng:knows, ng:loves, ng:hates, ng:marriedTo, ng:relatedTo,
+  ng:employs, ng:employedBy, ng:alliesWith, ng:opposes,
+  ng:livesIn, ng:visits, ng:bornIn,
+  ng:owns, ng:uses,
+  ng:embodies, ng:associatedWith, ng:related
+
+  Datatype properties (attributes of entities)
+  --------------------------------------------
+  ng:description, ng:alias, ng:gender, ng:socialClass,
+  ng:locationType, ng:chapterFirstAppearance, ng:confidence
+-->
+<rdf:RDF
+    xmlns:rdf  ="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs ="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl  ="http://www.w3.org/2002/07/owl#"
+    xmlns:xsd  ="http://www.w3.org/2001/XMLSchema#"
+    xmlns:dc   ="http://purl.org/dc/elements/1.1/"
+    xmlns:ng   ="https://narrativegraph.ai/ontology/narrative#"
+    xml:base   ="https://narrativegraph.ai/ontology/narrative">
+
+  <!-- ================================================================== -->
+  <!-- Ontology declaration                                                 -->
+  <!-- ================================================================== -->
+
+  <owl:Ontology rdf:about="https://narrativegraph.ai/ontology/narrative">
+    <dc:title>NarrativeGraph Ontology</dc:title>
+    <dc:description>
+      OWL ontology for representing knowledge extracted from literary novels,
+      including characters, locations, objects, themes, and the typed
+      relationships between them.
+    </dc:description>
+    <owl:versionInfo>0.1.0</owl:versionInfo>
+  </owl:Ontology>
+
+  <!-- ================================================================== -->
+  <!-- Classes                                                              -->
+  <!-- ================================================================== -->
+
+  <owl:Class rdf:about="ng:NarrativeEntity">
+    <rdfs:label>Narrative Entity</rdfs:label>
+    <rdfs:comment>Abstract superclass for all entities extracted from a narrative.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="ng:Character">
+    <rdfs:subClassOf rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:label>Character</rdfs:label>
+    <rdfs:comment>A named person or persona appearing in the narrative.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="ng:Location">
+    <rdfs:subClassOf rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:label>Location</rdfs:label>
+    <rdfs:comment>A named place referenced in the narrative.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="ng:Object">
+    <rdfs:subClassOf rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:label>Object</rdfs:label>
+    <rdfs:comment>A significant physical or symbolic object in the narrative.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="ng:Theme">
+    <rdfs:subClassOf rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:label>Theme</rdfs:label>
+    <rdfs:comment>An abstract thematic concept woven through the narrative.</rdfs:comment>
+  </owl:Class>
+
+  <!-- ================================================================== -->
+  <!-- Object Properties — Character–Character                             -->
+  <!-- ================================================================== -->
+
+  <owl:ObjectProperty rdf:about="ng:knows">
+    <rdfs:label>knows</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:loves">
+    <rdfs:label>loves</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdfs:subPropertyOf rdf:resource="ng:knows"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:hates">
+    <rdfs:label>hates</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdfs:subPropertyOf rdf:resource="ng:knows"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:marriedTo">
+    <rdfs:label>married to</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+    <rdfs:subPropertyOf rdf:resource="ng:knows"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:relatedTo">
+    <rdfs:label>related to</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+    <rdfs:subPropertyOf rdf:resource="ng:knows"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:employs">
+    <rdfs:label>employs</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <owl:inverseOf rdf:resource="ng:employedBy"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:employedBy">
+    <rdfs:label>employed by</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <owl:inverseOf rdf:resource="ng:employs"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:alliesWith">
+    <rdfs:label>allies with</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:opposes">
+    <rdfs:label>opposes</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Character"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+  </owl:ObjectProperty>
+
+  <!-- ================================================================== -->
+  <!-- Object Properties — Character–Location                              -->
+  <!-- ================================================================== -->
+
+  <owl:ObjectProperty rdf:about="ng:livesIn">
+    <rdfs:label>lives in</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Location"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:visits">
+    <rdfs:label>visits</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Location"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:bornIn">
+    <rdfs:label>born in</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Location"/>
+  </owl:ObjectProperty>
+
+  <!-- ================================================================== -->
+  <!-- Object Properties — Character–Object                                -->
+  <!-- ================================================================== -->
+
+  <owl:ObjectProperty rdf:about="ng:owns">
+    <rdfs:label>owns</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Object"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:uses">
+    <rdfs:label>uses</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Object"/>
+  </owl:ObjectProperty>
+
+  <!-- ================================================================== -->
+  <!-- Object Properties — Character–Theme                                 -->
+  <!-- ================================================================== -->
+
+  <owl:ObjectProperty rdf:about="ng:embodies">
+    <rdfs:label>embodies</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="ng:Theme"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="ng:associatedWith">
+    <rdfs:label>associated with</rdfs:label>
+    <rdfs:domain rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:range  rdf:resource="ng:NarrativeEntity"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+  </owl:ObjectProperty>
+
+  <!-- Generic fallback -->
+  <owl:ObjectProperty rdf:about="ng:related">
+    <rdfs:label>related</rdfs:label>
+    <rdfs:domain rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:range  rdf:resource="ng:NarrativeEntity"/>
+    <rdf:type rdf:resource="owl:SymmetricProperty"/>
+  </owl:ObjectProperty>
+
+  <!-- ================================================================== -->
+  <!-- Datatype Properties                                                  -->
+  <!-- ================================================================== -->
+
+  <owl:DatatypeProperty rdf:about="ng:description">
+    <rdfs:label>description</rdfs:label>
+    <rdfs:domain rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:range  rdf:resource="xsd:string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="ng:alias">
+    <rdfs:label>alias</rdfs:label>
+    <rdfs:domain rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:range  rdf:resource="xsd:string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="ng:gender">
+    <rdfs:label>gender</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="xsd:string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="ng:socialClass">
+    <rdfs:label>social class</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Character"/>
+    <rdfs:range  rdf:resource="xsd:string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="ng:locationType">
+    <rdfs:label>location type</rdfs:label>
+    <rdfs:domain rdf:resource="ng:Location"/>
+    <rdfs:range  rdf:resource="xsd:string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="ng:chapterFirstAppearance">
+    <rdfs:label>chapter of first appearance</rdfs:label>
+    <rdfs:domain rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:range  rdf:resource="xsd:integer"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="ng:confidence">
+    <rdfs:label>extraction confidence</rdfs:label>
+    <rdfs:domain rdf:resource="ng:NarrativeEntity"/>
+    <rdfs:range  rdf:resource="xsd:decimal"/>
+  </owl:DatatypeProperty>
+
+</rdf:RDF>

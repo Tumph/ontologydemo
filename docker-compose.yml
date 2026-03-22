@@ -1,0 +1,50 @@
+version: "3.9"
+
+# NarrativeGraph — local development docker-compose
+#
+# Services:
+#   backend   FastAPI application (hot-reload via uvicorn --reload)
+#   frontend  Vite dev server with HMR
+#
+# Usage:
+#   cp backend/.env.example backend/.env   # fill in ANTHROPIC_API_KEY
+#   docker compose up --build
+#
+# The frontend dev server proxies /api → backend:8000, so you can open
+# http://localhost:5173 and the full stack is wired up.
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ALLOWED_ORIGINS=http://localhost:5173
+      - GRAPH_STORE_PATH=/data/graph.ttl
+      - LOG_LEVEL=debug
+      - RELOAD=true
+    volumes:
+      - ./backend:/app
+      - graph_data:/data
+    ports:
+      - "8000:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      - VITE_API_BASE_URL=
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  graph_data:
